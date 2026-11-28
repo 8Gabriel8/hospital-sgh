@@ -5,7 +5,10 @@
 {% block contenido %}
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">Expediente clínico</h1>
-    <a href="{% url 'expedientes:lista' %}" class="btn btn-outline-secondary">Volver</a>
+    <div class="d-flex gap-2">
+        <a href="{% url 'recetas:nueva' paciente.pk %}" class="btn btn-primary">Nueva receta</a>
+        <a href="{% url 'expedientes:lista' %}" class="btn btn-outline-secondary">Volver</a>
+    </div>
 </div>
 
 <div class="card shadow-sm mb-3">
@@ -81,6 +84,22 @@
     </div>
 </div>
 {% empty %}
-<div class="text-muted">Todavía no hay consultas registradas.</div>
+<div class="text-muted mb-4">Todavía no hay consultas registradas.</div>
 {% endfor %}
+
+<h2 class="h5 mb-3 mt-4">Recetas emitidas</h2>
+<ul class="list-group mb-4">
+    {% for r in expediente.recetas.all %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        <a href="{% url 'recetas:detalle' r.pk %}">Receta del {{ r.fecha|date:"d/m/Y H:i" }}</a>
+        {% if r.estado == 'EMITIDA' %}
+        <span class="badge bg-primary">Emitida</span>
+        {% else %}
+        <span class="badge bg-success">Surtida</span>
+        {% endif %}
+    </li>
+    {% empty %}
+    <li class="list-group-item text-muted">Todavía no hay recetas emitidas.</li>
+    {% endfor %}
+</ul>
 {% endblock %}

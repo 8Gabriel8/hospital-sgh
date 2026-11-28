@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Nueva receta{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Nueva receta</h1>
+</div>
+<p class="text-muted">Paciente: {{ paciente.nombre }} {{ paciente.apellido_paterno }} ({{ paciente.numero_expediente }})</p>
+
+<form method="post">
+    {% csrf_token %}
+    {{ formset.management_form }}
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>
+    {% endif %}
+    {% if formset.non_form_errors %}
+    <div class="alert alert-danger">{{ formset.non_form_errors|join:" " }}</div>
+    {% endif %}
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+            <div class="mb-4" style="max-width: 480px;">
+                <label class="form-label">{{ form.consulta.label }}</label>
+                {{ form.consulta }}
+            </div>
+
+            <h2 class="h5">Medicamentos</h2>
+            <table class="table align-middle">
+                <thead class="table-light">
+                    <tr><th>Medicamento</th><th style="width:140px;">Cantidad</th><th>Dosis</th></tr>
+                </thead>
+                <tbody>
+                    {% for f in formset %}
+                    <tr>
+                        <td>
+                            {% for h in f.hidden_fields %}{{ h }}{% endfor %}
+                            {{ f.medicamento }}
+                            {% for e in f.medicamento.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                        </td>
+                        <td>
+                            {{ f.cantidad }}
+                            {% for e in f.cantidad.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                        </td>
+                        <td>
+                            {{ f.dosis }}
+                            {% for e in f.dosis.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <button type="submit" class="btn btn-primary">Emitir receta</button>
+            <a href="{% url 'expedientes:detalle' paciente.pk %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </div>
+</form>
+{% endblock %}

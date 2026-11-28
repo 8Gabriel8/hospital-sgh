@@ -41,6 +41,8 @@ INSTALLED_APPS = [
     'pacientes',
     'citas',
     'expedientes',
+    'farmacia',
+    'recetas',
 ]
 
 MIDDLEWARE = [

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Receta médica{% endblock %}
+
+{% block contenido %}
+<div class="d-flex align-items-center gap-3 mb-4">
+    <h1 class="h3 mb-0">Receta médica</h1>
+    {% if receta.estado == 'EMITIDA' %}
+    <span class="badge bg-primary">Emitida</span>
+    {% else %}
+    <span class="badge bg-success">Surtida</span>
+    {% endif %}
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6"><strong>Paciente</strong><br>{{ paciente.nombre }} {{ paciente.apellido_paterno }} ({{ paciente.numero_expediente }})</div>
+            <div class="col-md-3"><strong>Médico</strong><br>{{ receta.medico.get_full_name|default:receta.medico.username }}</div>
+            <div class="col-md-3"><strong>Fecha</strong><br>{{ receta.fecha|date:"d/m/Y H:i" }}</div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 mb-3">Medicamentos</h2>
+<table class="table">
+    <thead class="table-light">
+        <tr><th>Medicamento</th><th>Cantidad</th><th>Dosis</th></tr>
+    </thead>
+    <tbody>
+        {% for d in detalles %}
+        <tr><td>{{ d.medicamento }}</td><td>{{ d.cantidad }}</td><td>{{ d.dosis }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="d-print-none">
+    <a href="{% url 'expedientes:detalle' paciente.pk %}" class="btn btn-secondary">Volver al expediente</a>
+    <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Imprimir / Guardar como PDF</button>
+</div>
+{% endblock %}
