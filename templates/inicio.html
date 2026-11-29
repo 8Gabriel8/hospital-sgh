@@ -22,6 +22,9 @@
         {% if 'Médico' in grupos %}
         <a href="{% url 'expedientes:lista' %}" class="btn btn-primary">Expedientes</a>
         {% endif %}
+        {% if 'Cajero' in grupos %}
+        <a href="{% url 'facturacion:lista' %}" class="btn btn-primary">Facturación</a>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

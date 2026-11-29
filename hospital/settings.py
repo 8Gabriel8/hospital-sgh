@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'expedientes',
     'farmacia',
     'recetas',
+    'facturacion',
 ]
 
 MIDDLEWARE = [

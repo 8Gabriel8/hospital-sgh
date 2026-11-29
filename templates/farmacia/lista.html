@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Farmacia{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-3">Farmacia</h1>
+
+<h2 class="h5 mb-3">Recetas pendientes</h2>
+<div class="card shadow-sm mb-4">
+    <table class="table mb-0 align-middle">
+        <thead class="table-light">
+            <tr><th>Fecha</th><th>Paciente</th><th>Médico</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for r in pendientes %}
+            <tr>
+                <td>{{ r.fecha|date:"d/m/Y H:i" }}</td>
+                <td>
+                    {{ r.expediente.paciente.nombre }} {{ r.expediente.paciente.apellido_paterno }}
+                    <br><small class="text-muted">{{ r.expediente.paciente.numero_expediente }}</small>
+                </td>
+                <td>{{ r.medico.get_full_name|default:r.medico.username }}</td>
+                <td><span class="badge bg-primary">Emitida</span></td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-primary" href="{% url 'farmacia:detalle' r.pk %}">Revisar</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-3">No hay recetas pendientes.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h2 class="h5 mb-3">Inventario</h2>
+<div class="card shadow-sm mb-4">
+    <table class="table mb-0">
+        <thead class="table-light">
+            <tr><th>Medicamento</th><th class="text-end">Existencias</th><th class="text-end">Mínimo</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for e in existencias %}
+            <tr>
+                <td>{{ e.medicamento }}</td>
+                <td class="text-end">{{ e.cantidad }}</td>
+                <td class="text-end">{{ e.minimo }}</td>
+                <td>{% if e.bajo_minimo %}<span class="badge bg-danger">Bajo mínimo</span>{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-3">No hay existencias registradas.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h2 class="h5 mb-3">Últimas recetas surtidas</h2>
+<div class="card shadow-sm mb-4">
+    <table class="table mb-0 align-middle">
+        <thead class="table-light">
+            <tr><th>Fecha</th><th>Paciente</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for r in surtidas %}
+            <tr>
+                <td>{{ r.fecha|date:"d/m/Y H:i" }}</td>
+                <td>{{ r.expediente.paciente.nombre }} {{ r.expediente.paciente.apellido_paterno }}</td>
+                <td><span class="badge bg-success">Surtida</span></td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'farmacia:detalle' r.pk %}">Ver</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-3">Todavía no se ha surtido ninguna receta.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

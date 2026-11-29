@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Receta en farmacia{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex align-items-center gap-3">
+        <h1 class="h3 mb-0">Receta médica</h1>
+        {% if receta.estado == 'EMITIDA' %}
+        <span class="badge bg-primary">Emitida</span>
+        {% else %}
+        <span class="badge bg-success">Surtida</span>
+        {% endif %}
+    </div>
+    <a href="{% url 'farmacia:lista' %}" class="btn btn-outline-secondary">Volver</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <strong>Paciente</strong><br>
+                {{ paciente.nombre }} {{ paciente.apellido_paterno }} ({{ paciente.numero_expediente }})
+            </div>
+            <div class="col-md-3">
+                <strong>Médico</strong><br>
+                {{ receta.medico.get_full_name|default:receta.medico.username }}
+            </div>
+            <div class="col-md-3">
+                <strong>Fecha</strong><br>
+                {{ receta.fecha|date:"d/m/Y H:i" }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 mb-3">Medicamentos y existencias</h2>
+<div class="card shadow-sm mb-4">
+    <table class="table mb-0 align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Medicamento</th>
+                <th class="text-end">Cantidad pedida</th>
+                <th class="text-end">Disponible</th>
+                <th>Dosis</th>
+                <th>Existencias</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for l in lineas %}
+            <tr>
+                <td>{{ l.detalle.medicamento }}</td>
+                <td class="text-end">{{ l.detalle.cantidad }}</td>
+                <td class="text-end">{{ l.disponible }}</td>
+                <td>{{ l.detalle.dosis }}</td>
+                <td>
+                    {% if l.alcanza %}
+                    <span class="badge bg-success">Alcanza</span>
+                    {% else %}
+                    <span class="badge bg-danger">No alcanza</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if receta.estado == 'EMITIDA' %}
+    {% if not todo_alcanza %}
+    <div class="alert alert-warning">
+        Hay medicamentos sin existencias suficientes. La receta no se puede surtir hasta reabastecer el inventario.
+    </div>
+    {% endif %}
+    <form method="post" action="{% url 'farmacia:dispensar' receta.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success" {% if not todo_alcanza %}disabled{% endif %}>
+            Dispensar medicamentos
+        </button>
+    </form>
+{% else %}
+    <div class="alert alert-success mb-0">
+        Receta surtida{% if dispensacion %}
+        el {{ dispensacion.fecha_hora|date:"d/m/Y H:i" }}
+        por {{ dispensacion.farmaceutico.get_full_name|default:dispensacion.farmaceutico.username }}{% endif %}.
+        No puede volver a surtirse.
+    </div>
+{% endif %}
+{% endblock %}

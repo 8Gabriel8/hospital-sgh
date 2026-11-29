@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Facturación{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Facturación</h1>
+    <a class="btn btn-primary" href="{% url 'facturacion:nueva' %}">Nueva factura</a>
+</div>
+
+<h2 class="h5 mb-3">Facturas pendientes</h2>
+<div class="card shadow-sm mb-4">
+    <table class="table mb-0 align-middle">
+        <thead class="table-light">
+            <tr><th>Folio</th><th>Fecha</th><th>Paciente</th><th class="text-end">Total</th><th class="text-end">Saldo</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for f in pendientes %}
+            <tr>
+                <td>{{ f.folio }}</td>
+                <td>{{ f.emision|date:"d/m/Y H:i" }}</td>
+                <td>
+                    {{ f.paciente.nombre }} {{ f.paciente.apellido_paterno }}
+                    <br><small class="text-muted">{{ f.paciente.numero_expediente }}</small>
+                </td>
+                <td class="text-end">${{ f.total }}</td>
+                <td class="text-end">${{ f.saldo }}</td>
+                <td>
+                    {% if f.esta_vencida %}
+                    <span class="badge bg-danger">Vencida</span>
+                    {% else %}
+                    <span class="badge bg-warning text-dark">Pendiente</span>
+                    {% endif %}
+                </td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-primary" href="{% url 'facturacion:detalle' f.pk %}">Abrir</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-center text-muted py-3">No hay facturas pendientes.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h2 class="h5 mb-3">Últimas facturas pagadas</h2>
+<div class="card shadow-sm mb-4">
+    <table class="table mb-0 align-middle">
+        <thead class="table-light">
+            <tr><th>Folio</th><th>Fecha</th><th>Paciente</th><th class="text-end">Total</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for f in pagadas %}
+            <tr>
+                <td>{{ f.folio }}</td>
+                <td>{{ f.emision|date:"d/m/Y H:i" }}</td>
+                <td>{{ f.paciente.nombre }} {{ f.paciente.apellido_paterno }}</td>
+                <td class="text-end">${{ f.total }}</td>
+                <td><span class="badge bg-success">Pagada</span></td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'facturacion:detalle' f.pk %}">Ver</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-3">Todavía no hay facturas pagadas.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Nueva factura{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-3">Nueva factura</h1>
+
+<form method="post">
+    {% csrf_token %}
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">Paciente y cobertura</div>
+        <div class="card-body">
+            {{ form.non_field_errors }}
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.paciente.id_for_label }}">Paciente</label>
+                    {{ form.paciente }}
+                    <div class="text-danger small">{{ form.paciente.errors }}</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.aseguradora.id_for_label }}">Aseguradora (si aplica)</label>
+                    {{ form.aseguradora }}
+                    <div class="text-danger small">{{ form.aseguradora.errors }}</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.estado_cobertura.id_for_label }}">Estado de la cobertura</label>
+                    {{ form.estado_cobertura }}
+                    <div class="text-danger small">{{ form.estado_cobertura.errors }}</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.monto_cubierto.id_for_label }}">Monto cubierto por la aseguradora</label>
+                    {{ form.monto_cubierto }}
+                    <div class="form-text">Solo cuenta si la cobertura está Aprobada; en cualquier otro caso se toma como $0.</div>
+                    <div class="text-danger small">{{ form.monto_cubierto.errors }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">Cargos</div>
+        {{ formset.management_form }}
+        {% if formset.non_form_errors %}
+        <div class="alert alert-danger m-3 mb-0">{{ formset.non_form_errors }}</div>
+        {% endif %}
+        <table class="table mb-0 align-middle">
+            <thead class="table-light">
+                <tr><th>Tipo</th><th>Descripción</th><th style="width: 120px;">Cantidad</th><th style="width: 160px;">Precio unitario</th></tr>
+            </thead>
+            <tbody>
+                {% for f in formset %}
+                <tr>
+                    <td>{% for h in f.hidden_fields %}{{ h }}{% endfor %}{{ f.tipo }}<div class="text-danger small">{{ f.tipo.errors }}</div></td>
+                    <td>{{ f.descripcion }}<div class="text-danger small">{{ f.descripcion.errors }}</div></td>
+                    <td>{{ f.cantidad }}<div class="text-danger small">{{ f.cantidad.errors }}</div></td>
+                    <td>{{ f.precio_unitario }}<div class="text-danger small">{{ f.precio_unitario.errors }}</div></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="card-footer text-muted small">
+            Las filas que dejes completamente vacías se ignoran. Para una estancia, usa el tipo Estancia con los días como cantidad y la tarifa diaria como precio.
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Generar factura</button>
+    <a class="btn btn-outline-secondary" href="{% url 'facturacion:lista' %}">Cancelar</a>
+</form>
+{% endblock %}
