@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Factura {{ factura.folio }}{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Factura {{ factura.folio }}</h1>
+    <a class="btn btn-outline-secondary" href="{% url 'portal:mis_facturas' %}">Volver</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="text-muted small">Emisión</div>
+                {{ factura.emision|date:"d/m/Y H:i" }}
+            </div>
+            <div class="col-md-4">
+                <div class="text-muted small">Estado</div>
+                {% if factura.estado == 'PAGADA' %}
+                <span class="badge bg-success">Pagada</span>
+                {% elif factura.esta_vencida %}
+                <span class="badge bg-danger">Vencida</span>
+                {% else %}
+                <span class="badge bg-warning text-dark">Pendiente</span>
+                {% endif %}
+            </div>
+            <div class="col-md-4">
+                <div class="text-muted small">Aseguradora</div>
+                {{ factura.aseguradora|default:"—" }}
+            </div>
+            <div class="col-md-4">
+                <div class="text-muted small">Cobertura</div>
+                {{ factura.get_estado_cobertura_display }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 mb-3">Cargos</h2>
+<div class="card shadow-sm mb-4">
+    <table class="table mb-0 align-middle">
+        <thead class="table-light">
+            <tr><th>Tipo</th><th>Descripción</th><th class="text-end">Cantidad</th><th class="text-end">Precio unitario</th><th class="text-end">Importe</th></tr>
+        </thead>
+        <tbody>
+            {% for c in factura.cargos.all %}
+            <tr>
+                <td>{{ c.get_tipo_display }}</td>
+                <td>{{ c.descripcion }}</td>
+                <td class="text-end">{{ c.cantidad }}</td>
+                <td class="text-end">${{ c.precio_unitario }}</td>
+                <td class="text-end">${{ c.importe }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr><td colspan="4" class="text-end">Subtotal</td><td class="text-end">${{ factura.subtotal }}</td></tr>
+            <tr><td colspan="4" class="text-end">Cubierto por la aseguradora</td><td class="text-end">− ${{ factura.monto_cubierto }}</td></tr>
+            <tr class="fw-bold"><td colspan="4" class="text-end">Total a pagar</td><td class="text-end">${{ factura.total }}</td></tr>
+        </tfoot>
+    </table>
+</div>
+
+<h2 class="h5 mb-3">Pagos</h2>
+<div class="card shadow-sm mb-4">
+    <table class="table mb-0 align-middle">
+        <thead class="table-light">
+            <tr><th>Fecha</th><th>Método</th><th class="text-end">Monto</th></tr>
+        </thead>
+        <tbody>
+            {% for p in factura.pagos.all %}
+            <tr>
+                <td>{{ p.fecha_hora|date:"d/m/Y H:i" }}</td>
+                <td>{{ p.get_metodo_display }}</td>
+                <td class="text-end">${{ p.monto }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-center text-muted py-3">Todavía no hay pagos registrados.</td></tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr class="fw-bold"><td colspan="2" class="text-end">Saldo pendiente</td><td class="text-end">${{ factura.saldo }}</td></tr>
+        </tfoot>
+    </table>
+</div>
+{% endblock %}

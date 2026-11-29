@@ -25,6 +25,11 @@
         {% if 'Cajero' in grupos %}
         <a href="{% url 'facturacion:lista' %}" class="btn btn-primary">Facturación</a>
         {% endif %}
+        {% if 'Paciente' in grupos %}
+        <a href="{% url 'portal:mis_citas' %}" class="btn btn-primary">Mis citas</a>
+        <a href="{% url 'portal:solicitar_cita' %}" class="btn btn-outline-primary">Solicitar cita</a>
+        <a href="{% url 'portal:mis_facturas' %}" class="btn btn-primary">Mis facturas</a>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 
@@ -11,6 +12,13 @@ class Paciente(models.Model):
     correo = models.EmailField(blank=True)
     numero_expediente = models.CharField(
         max_length=20, unique=True, null=True, blank=True, editable=False
+    )
+    usuario = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='ficha_paciente',
     )
     activo = models.BooleanField(default=True)
     creado_en = models.DateTimeField(auto_now_add=True)

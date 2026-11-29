@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Mis facturas{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Mis facturas</h1>
+    <a class="btn btn-outline-secondary" href="{% url 'portal:mis_citas' %}">Mis citas</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Folio</th>
+                    <th>Emisión</th>
+                    <th class="text-end">Total</th>
+                    <th class="text-end">Saldo</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in facturas %}
+                <tr>
+                    <td>{{ f.folio }}</td>
+                    <td>{{ f.emision|date:"d/m/Y" }}</td>
+                    <td class="text-end">${{ f.total }}</td>
+                    <td class="text-end">${{ f.saldo }}</td>
+                    <td>
+                        {% if f.estado == 'PAGADA' %}
+                        <span class="badge bg-success">Pagada</span>
+                        {% elif f.esta_vencida %}
+                        <span class="badge bg-danger">Vencida</span>
+                        {% else %}
+                        <span class="badge bg-warning text-dark">Pendiente</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'portal:detalle_factura' f.pk %}" class="btn btn-sm btn-outline-primary">Ver detalle</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">Todavía no tienes facturas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

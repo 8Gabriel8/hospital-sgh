@@ -12,5 +12,6 @@ urlpatterns = [
     path('recetas/', include('recetas.urls')),
     path('farmacia/', include('farmacia.urls')),
     path('facturacion/', include('facturacion.urls')),
+    path('portal/', include('portal.urls')),
     path('', views.inicio, name='inicio'),
 ]

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Mis citas{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">Mis citas</h1>
+        <small class="text-muted">{{ ficha.nombre }} {{ ficha.apellido_paterno }} · {{ ficha.numero_expediente }}</small>
+    </div>
+    <div>
+        <a href="{% url 'portal:mis_facturas' %}" class="btn btn-outline-primary">Mis facturas</a>
+        <a href="{% url 'portal:solicitar_cita' %}" class="btn btn-primary">Solicitar cita</a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Fecha y hora</th>
+                    <th>Médico</th>
+                    <th>Motivo</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in citas %}
+                <tr>
+                    <td>{{ c.inicio|date:"d/m/Y H:i" }}</td>
+                    <td>Dr(a). {{ c.medico.get_full_name|default:c.medico.username }}</td>
+                    <td>{{ c.motivo }}</td>
+                    <td>
+                        {% if c.estado == 'SOLICITADA' %}<span class="badge bg-secondary">Solicitada</span>
+                        {% elif c.estado == 'CONFIRMADA' %}<span class="badge bg-primary">Confirmada</span>
+                        {% elif c.estado == 'ATENDIDA' %}<span class="badge bg-success">Atendida</span>
+                        {% elif c.estado == 'CANCELADA' %}<span class="badge bg-danger">Cancelada</span>
+                        {% else %}<span class="badge bg-dark">No asistió</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if c.estado == 'SOLICITADA' or c.estado == 'CONFIRMADA' %}
+                        <form method="post" action="{% url 'portal:cancelar_cita' c.pk %}" class="d-inline"
+                              onsubmit="return confirm('¿Seguro que quieres cancelar esta cita?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Cancelar</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">Todavía no tienes citas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
